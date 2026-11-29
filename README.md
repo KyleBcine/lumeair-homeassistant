@@ -15,15 +15,11 @@ the public list of firmware releases (see [Firmware updates](#firmware-updates))
 You need Home Assistant 2026.3 or later, on the same network as your
 sensors.
 
-1. Install **LumeAir** from Home Assistant's Marketplace (Settings ›
-   Marketplace; on versions before 2026.11, HACS):
+1. Install **LumeAir** from Home Assistant's Marketplace: go to Settings ›
+   Marketplace (on versions before 2026.11, HACS), search for **LumeAir**
+   and download it. Or open it straight from here:
 
    [![Open in your Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=KyleBcine&repository=lumeair-homeassistant&category=integration)
-
-   Until LumeAir is in the Marketplace's main catalog, add this repository
-   as a custom repository first: ⋮ › Custom repositories, paste
-   `https://github.com/KyleBcine/lumeair-homeassistant`, category
-   Integration.
 2. Restart Home Assistant.
 3. Home Assistant finds your sensors by itself: Settings › Devices &
    services shows **Discovered: LumeAir-XXXXXX** for each one. Tap
