@@ -51,6 +51,8 @@ LATEST: dict[str, Any] = {
     "model": "sen66",
     "pm4_0": 6,
     "nox": 1,
+    "temp_offset": -8.1,
+    "humidity_offset": 0.0,
 }
 
 
@@ -134,6 +136,8 @@ class FakeSensor:
             aioclient_mock.get(f"{base}{path}", side_effect=self._serve)
         aioclient_mock.get(f"{base}/ota", side_effect=self._ota_status)
         aioclient_mock.post(f"{base}/ota", side_effect=self._ota_start)
+        aioclient_mock.post(f"{base}/config/calibration", side_effect=self._calibrate)
+        self.calibration_posts: list[dict[str, str]] = []
 
     def reboot(self) -> None:
         """A restart: a new boot ID and the clock back near zero."""
@@ -223,6 +227,39 @@ class FakeSensor:
         self.ota_posts.append(dict(form))
         status, body = self.ota_reply
         return self._reply(url, status, body)
+
+    async def _calibrate(
+        self, method: str, url: URL, data: Any
+    ) -> AiohttpClientMockResponse:
+        """POST /config/calibration, checked as the firmware does."""
+        headers = self._mock.mock_calls[-1][3] or {}
+        form = [(str(k), str(v)) for k, v in data]
+        refusal = self._refusal(url, self._access(url, headers, "POST", form))
+        if refusal is not None:
+            return refusal
+        fields = dict(form)
+        self.calibration_posts.append(fields)
+        temp = float(fields.get("temp_offset", self.latest.get("temp_offset", -8.1)))
+        humidity = float(
+            fields.get("humidity_offset", self.latest.get("humidity_offset", 0.0))
+        )
+        if abs(temp) > 20 or abs(humidity) > 30:
+            return self._reply(url, 400, {"error": "invalid_offset"})
+        self.latest = {
+            **self.latest,
+            "temp_offset": round(temp, 1),
+            "humidity_offset": round(humidity, 1),
+        }
+        return self._reply(
+            url,
+            200,
+            {
+                "temp_offset": round(temp, 1),
+                "humidity_offset": round(humidity, 1),
+                "default_temp_offset": -8.1,
+                "default_humidity_offset": 0.0,
+            },
+        )
 
     async def _ota_status(
         self, method: str, url: URL, data: Any

@@ -44,6 +44,7 @@ LumeAir** and paste its pair code; the code includes its address.
 | Temperature, Humidity, Atmospheric pressure | |
 | CO₂ alert, PM2.5 alert, PM10 alert, VOC alert | On while the reading is above your alert threshold. The thresholds are the ones set in the LumeAir app |
 | Firmware | The sensor's firmware version, and the latest release; see below |
+| Temperature offset, Humidity offset | Settings that correct the sensor's temperature and humidity; see below. Sensor firmware 0.9.0 or later |
 | Wi-Fi signal | Diagnostic, disabled by default |
 
 Use them in dashboards, history, and automations, for example turning on a
@@ -67,6 +68,24 @@ anything by itself, unless you set up an automation to.
 - **"Checking that the new version works":** right after an update, a
   sensor won't take another one for a few minutes.
 - The LumeAir app offers the same updates; use whichever you like.
+
+## Temperature and humidity offsets
+
+The sensor sits in its case, which runs warm, so its temperature reads high
+and its humidity low. Each sensor corrects them with two settings, on its
+device page under **Configuration**:
+
+- **Temperature offset:** added to the temperature. The default is
+  -8.1 °C. If the room reads warmer than a thermometer you trust, make it
+  more negative.
+- **Humidity offset:** a small trim on top of the humidity correction, which
+  already follows from the temperature offset. The default is 0 %.
+
+The offsets are kept on the sensor itself, so they're the same in Home
+Assistant and the LumeAir app: change them in either and the other shows the
+new value within 30 seconds. They apply to the sensor's whole history as
+well, so its charts never jump. Readings Home Assistant has already
+recorded keep the values they had.
 
 ## Good to know
 

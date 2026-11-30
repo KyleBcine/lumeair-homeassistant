@@ -49,6 +49,10 @@ class InvalidAuth(LumeAirError):
     """The sensor refused the access key."""
 
 
+class InvalidOffset(LumeAirError):
+    """The sensor refused an offset: outside -20..20 °C or -30..30 %RH."""
+
+
 class UpdateRefused(LumeAirError):
     """The sensor didn't start a firmware update. code is its reason
     (docs/PROTOCOL.md, POST /ota): not_newer, busy, on_trial, bad_signature,
@@ -271,6 +275,27 @@ class LumeAirClient:
         if status in (400, 409, 503) and isinstance(error, str):
             raise UpdateRefused(error)
         raise CannotConnect(f"/ota: HTTP {status}")
+
+    async def set_calibration(
+        self,
+        *,
+        temp_offset: float | None = None,
+        humidity_offset: float | None = None,
+    ) -> dict[str, Any]:
+        """Sets the sensor's temperature and/or humidity offset (firmware
+        0.9.0+, POST /config/calibration); the other keeps its value. Returns
+        the offsets now in use."""
+        form: list[tuple[str, str]] = []
+        if temp_offset is not None:
+            form.append(("temp_offset", f"{temp_offset:.1f}"))
+        if humidity_offset is not None:
+            form.append(("humidity_offset", f"{humidity_offset:.1f}"))
+        status, data = await self._post_form("/config/calibration", form)
+        if status == 200 and data is not None:
+            return data
+        if status == 400:
+            raise InvalidOffset
+        raise CannotConnect(f"/config/calibration: HTTP {status}")
 
     async def update_status(self) -> dict[str, Any]:
         """The sensor's latest firmware update (GET /ota): state, progress,

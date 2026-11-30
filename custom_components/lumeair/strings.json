@@ -75,6 +75,14 @@
       "voc_alert": {
         "name": "VOC alert"
       }
+    },
+    "number": {
+      "temp_offset": {
+        "name": "Temperature offset"
+      },
+      "humidity_offset": {
+        "name": "Humidity offset"
+      }
     }
   },
   "exceptions": {
@@ -116,6 +124,9 @@
     },
     "update_not_installed": {
       "message": "The sensor restarted but isn't running {version}. If the new version didn't work, the sensor went back to the earlier one."
+    },
+    "invalid_offset": {
+      "message": "The sensor didn't accept that offset. Temperature can be -20 to 20 °C, humidity -30 to 30 %."
     }
   }
 }
