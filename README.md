@@ -76,7 +76,7 @@ and its humidity low. Each sensor corrects them with two settings, on its
 device page under **Configuration**:
 
 - **Temperature offset:** added to the temperature. The default is
-  -8.1 °C. If the room reads warmer than a thermometer you trust, make it
+  -5.7 °C. If the room reads warmer than a thermometer you trust, make it
   more negative.
 - **Humidity offset:** a small trim on top of the humidity correction, which
   already follows from the temperature offset. The default is 0 %.
